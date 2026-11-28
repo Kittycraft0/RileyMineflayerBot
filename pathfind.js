@@ -142,7 +142,7 @@ async function spawnToOakWood(bot){
             if(bot.entity.isInWater){
                 console.log(colors.blue+"bot is in the water oh no"+colors.reset)
             }else{
-                console.log(colors.green+"bot is on land!"+colors.clear)
+                console.log(colors.green+"bot is on land!"+colors.reset)
             }
             console.log("moving southeast!?")
             const greenardshippingtoday=bot.pathfinder.goto(goal)
@@ -197,21 +197,23 @@ async function minewood(bot){
         console.log("there's no wood ya dingus");
         return 1;
     }
-    console.log("it exists! going to it now!");
-    
-    await bot.pathfinder.goto(woodblock); //do i need to specify liek within a specific range or something? or is this fine?
-    console.log("arrived! mining it now!")
+    console.log("it exists! going near the wood now!");
+    const nearWood=new goals.GoalNear(woodblock.x,woodblock.y,woodblock.z,2)
+    //await bot.pathfinder.goto(woodblock); //do i need to specify liek within a specific range or something? or is this fine?
+    await bot.pathfinder.goto(nearWood); //nearing the wood
+    console.log("near the wood! mining it now!")
     digging=bot.dig(woodblock)
     console.log(digging)
     // save pre dig bot pos, if the block starts mining fine then the item should be within that range upon spawn.
     botpos=bot.entity.position;
     bot.on("itemDrop",(egg)=>{ // egg is item entity ig???
-        console.log(typeof egg)
         itempos=egg.position;
         dist=Math.sqrt((botpos.x-itempos.x)**2+(botpos.y-itempos.y)**2+(botpos.z-itempos.z)**2);
+        console.log(typeof egg,"at distance",dist)
         if(dist<=5){
-            console.log("ITEM WITHIN RANGE, MOVING TO PICK IT UP NOW!!!");
-            bot.pathfinder.goto(itempos)
+            console.log(colors.green+"ITEM WITHIN RANGE, MOVING TO PICK IT UP NOW!!!"+colors.reset);
+            const itemGoal=new goals.GoalNear(itempos.x,itempos.y,itempos.z,1)
+            bot.pathfinder.goto(itemGoal)
         }
     })
     await digging
@@ -221,3 +223,9 @@ async function minewood(bot){
     // 4.5 blocks away in survival is apparently how far away you can hit blocks
     // event itemDrop!?
 }
+
+bot.on("heldItemChanged",(what)=>{
+    console.log("held item changed? what?")
+    console.log(what)
+    //bot.
+});
